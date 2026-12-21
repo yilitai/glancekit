@@ -27,5 +27,5 @@ extras = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["glancekit", "glancekit.*"]
