@@ -220,8 +220,8 @@ def load_spatial_table(
     group_col: str | None = None,
     groups: Any = None,
     filters: Mapping[str, Any] | None = None,
-    columns: Sequence[str] | None = None,
-    drop_columns: Sequence[str] | None = None,
+    cols: Sequence[str] | None = None,
+    drop_cols: Sequence[str] | None = None,
     index_col: str | None = None,
     cache: bool = False,
     cache_dir: PathLike | None = None,
@@ -244,10 +244,10 @@ def load_spatial_table(
         Additional exact-match conditions keyed by column name. Each value
         is a scalar or a list, tuple, set, or frozenset of allowed values.
         Conditions are combined with logical AND.
-    columns : sequence of str or None, default=None
+    cols : sequence of str or None, default=None
         Columns to retain, in output order.
-    drop_columns : sequence of str or None, default=None
-        Columns to exclude. Mutually exclusive with ``columns``.
+    drop_cols : sequence of str or None, default=None
+        Columns to exclude. Mutually exclusive with ``cols``.
     index_col : str or None, default=None
         Column to use as the pandas index. The column is also retained.
     cache : bool, default=False
@@ -277,8 +277,8 @@ def load_spatial_table(
         raise ValueError("return_type must be 'pandas' or 'polars'.")
     if groups is not None and group_col is None:
         raise ValueError("groups requires group_col.")
-    if columns is not None and drop_columns is not None:
-        raise ValueError("columns and drop_columns are mutually exclusive.")
+    if cols is not None and drop_cols is not None:
+        raise ValueError("cols and drop_cols are mutually exclusive.")
     if cache and not group_col:
         raise ValueError("cache=True requires group_col.")
     if index_col is not None and return_type != "pandas":
@@ -316,12 +316,12 @@ def load_spatial_table(
         else:
             frame = frame.filter(pl.col(name) == value)
 
-    if columns is not None:
-        selected = list(columns)
+    if cols is not None:
+        selected = list(cols)
         _check(selected, available, "selected columns")
-    elif drop_columns is not None:
-        _check(list(drop_columns), available, "dropped columns")
-        excluded = set(drop_columns)
+    elif drop_cols is not None:
+        _check(list(drop_cols), available, "dropped columns")
+        excluded = set(drop_cols)
         selected = [name for name in available if name not in excluded]
     else:
         selected = available
